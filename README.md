@@ -1,16 +1,49 @@
-# Duckietown DB21-J4 — stack de autonomía modernizado
+# Duckietown DB21-J4 — modern autonomy stack on an end-of-life Jetson Nano
+
+**A self-driving stack for the Duckiebot DB21-J4 that keeps an end-of-life NVIDIA Jetson Nano
+(frozen at JetPack 4.6 / Python 3.6) useful:** models are trained off the robot and run on it
+with TensorRT, and the whole autonomy loop is tested in closed-loop simulation without the robot.
 
 [![tests](https://github.com/Giocrisrai/duckietown-db21j4-autonomy/actions/workflows/tests.yml/badge.svg)](https://github.com/Giocrisrai/duckietown-db21j4-autonomy/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue?style=flat-square)
 ![Tests](https://img.shields.io/badge/tests-397%20passing-brightgreen?style=flat-square)
 ![Jetson Nano](https://img.shields.io/badge/Jetson%20Nano-TensorRT-76B900?style=flat-square&logo=nvidia&logoColor=white)
 ![YOLO26](https://img.shields.io/badge/YOLO26-mAP50%200.937-blue?style=flat-square)
-![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
-> **English:** A modern, robust autonomy stack for the Duckiebot DB21-J4 (NVIDIA Jetson Nano, end-of-life JetPack 4.6 / Python 3.6), built on the official Duckietown `ente` distro. YOLO26 object detection trained off-robot and deployed with TensorRT (mAP50 0.937), classical-vision lane following, two-layer route planning (reactive + A*/BFS), health monitoring, and a Gymnasium + PPO environment — 397 tests and closed-loop simulation without the robot. Documentation below is in Spanish.
+| | Result |
+|---|---|
+| **Object detection** (YOLO26n → ONNX → TensorRT) | mAP50 **0.937** on the real validation set (P 0.914, R 0.877), up from 0.871 · [details](docs/resultados-entrenamiento.md) |
+| **Transfer learning** | +0.273 mAP50 over training from scratch (0.857 vs 0.584, same 12 epochs) |
+| **Closed-loop simulation** | the integrated controller follows the lane, brakes for an obstacle, takes the route's turns and reaches the goal (`make sim-auto`) |
+| **Deep RL** (Gymnasium + PPO) | 100% lane-following success over 30 episodes; the classical PD controller stays more precise, so the robot uses PD · [details](docs/resultados-rl.md) |
+| **Quality** | **397 tests**; CI on Ubuntu and macOS, Python 3.10–3.13 |
+| **Not yet verified on hardware** | ROS nodes, the real TensorRT engine, motor commands and fine calibration (see [honest status](#estado-honesto)) |
 
-![Mision simulada vista por el robot: sigue el carril, frena ante un obstaculo, reanuda y gira en las intersecciones](docs/media/sim-mission.gif)
+![Simulated mission seen by the robot: it follows the lane, brakes for an obstacle, resumes and turns at intersections](docs/media/sim-mission.gif)
 
-> Lo que ve la camara simulada durante una mision A → D, con la decision del cerebro en cada frame: sigue el carril por vision, **frena ante un pato** (fusion vision + ToF), reanuda y toma los tres giros de la ruta. Se regenera con `make sim-video`.
+> What the simulated camera sees during a mission from A to D, with the controller's decision on
+> each frame: lane following by vision, a **stop for a duck** (vision + ToF fusion), resume, and
+> the three turns of the route. Regenerate it with `make sim-video`.
+
+## Quickstart (no robot, no GPU)
+
+```bash
+git clone https://github.com/Giocrisrai/duckietown-db21j4-autonomy.git
+cd duckietown-db21j4-autonomy
+uv venv && source .venv/bin/activate
+uv pip install -r requirements-dev.txt -r requirements-apriltag.txt   # AprilTag extras are optional
+make test       # 397 tests (the 7 AprilTag tests skip without the extras, as in CI)
+make sim-auto   # autonomous mission in closed loop
+make            # lists every command, for development and for the robot
+```
+
+**What is inside:** YOLO26 object detection trained on Colab or an M1 Mac and deployed with TensorRT;
+classical-vision lane following (reusing `dt-core`, so the GPU runs a single network); two-layer route
+planning (reactive + A*/BFS); health monitoring, calibration and one-command hardware validation without
+the `dts` shell; and a Gymnasium + PPO environment. It is built on the official Duckietown `ente` distro.
+
+## Documentación (español)
 
 Stack de autonomía **moderno, robusto y extensible** para un Duckiebot **DB21-J4**
 (NVIDIA Jetson Nano 4GB), construido **sobre la distro Duckietown `ente`** y
