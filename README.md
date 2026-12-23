@@ -26,6 +26,14 @@ with TensorRT, and the whole autonomy loop is tested in closed-loop simulation w
 > each frame: lane following by vision, a **stop for a duck** (vision + ToF fusion), resume, and
 > the three turns of the route. Regenerate it with `make sim-video`.
 
+## Try the detector in your browser
+
+**[Open the live demo →](https://huggingface.co/spaces/giocrisrai/duckiebot-detector)** Drop a Duckietown photo and it
+marks duckies, cones and Duckiebots. The model runs inside your browser, so the image never leaves your device.
+
+- **Weights** (PyTorch and ONNX) and model card: [giocrisrai/duckiebot-yolo26n](https://huggingface.co/giocrisrai/duckiebot-yolo26n)
+- **Train it yourself** on a free GPU: [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/duckietown-db21j4-autonomy/blob/main/training/notebooks/colab_yolo26.ipynb)
+
 ## Quickstart (no robot, no GPU)
 
 ```bash
@@ -49,7 +57,7 @@ Stack de autonomía **moderno, robusto y extensible** para un Duckiebot **DB21-J
 (NVIDIA Jetson Nano 4GB), construido **sobre la distro Duckietown `ente`** y
 modernizado donde aporta valor:
 
-- **Detección de objetos con YOLO26 → TensorRT** (entrenamiento en Colab/M1, inferencia en la Nana; mAP50 real **0.937**).
+- **Detección de objetos con YOLO26 → TensorRT** (entrenamiento en Colab/M1, inferencia en la Nano; mAP50 real **0.937**).
 - **Seguir línea por visión clásica** (reutiliza `dt-core`, libera la GPU para una sola red).
 - **Planificación de ruta en dos capas**: reactiva (base que siempre funciona) + global A*/BFS cargable.
 - **Diagnóstico, calibración, monitoreo de salud por red y validación en un comando**, todo sin depender del shell `dts`.
@@ -115,10 +123,15 @@ gira en intersecciones según la ruta, llega al destino) — todo sin robot.
 Entrenamiento / exportación:
 
 ```bash
-make dataset-check DATA=datasets/duckietown            # valida estructura del dataset
-make train DATA=datasets/duckietown.yaml               # entrena YOLO26n (M1/MPS) [o el notebook Colab]
+pip install "ultralytics>=8.4.0" onnx onnxslim          # solo para entrenar
+# dataset oficial (671 MB) -> formato YOLO; crea datasets/duckietown_real.yaml
+curl -LO https://duckietown-public-storage.s3.amazonaws.com/assets/mooc/2022/duckietown_object_detection_dataset.zip
+unzip -q duckietown_object_detection_dataset.zip -d /tmp/dtod
+python tools/convert_dtod_to_yolo.py --src /tmp/dtod/duckietown_object_detection_dataset
+make dataset-check DATA=datasets/duckietown_real       # valida estructura del dataset
+make train DATA=datasets/duckietown_real.yaml          # entrena YOLO26n (M1/MPS) [o el notebook Colab]
 make export W=runs/detect/train/weights/best.pt        # exporta a ONNX (opset 12, TensorRT 8.2)
-make validate W=best.pt DATA=duckietown.yaml           # reporta mAP50 y umbral
+make validate W=best.pt DATA=datasets/duckietown_real.yaml  # reporta mAP50 y umbral
 ```
 
 Notebook GPU: [`training/notebooks/colab_yolo26.ipynb`](training/notebooks/colab_yolo26.ipynb).

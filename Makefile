@@ -90,14 +90,14 @@ rl-eval:         ## evalua PPO vs base PD en el gym (uso: make rl-eval STEPS=500
 dataset-check:   ## valida el dataset (uso: make dataset-check DATA=datasets/duckietown)
 	PYTHONPATH=training python -c "from yolo26.dataset_check import check_dataset; print(check_dataset('$(DATA)'))"
 
-train:           ## entrena YOLO26n (uso: make train DATA=datasets/duckietown.yaml)
-	cd training && python -m yolo26.train --data $(DATA)
+train:           ## entrena YOLO26n (uso: make train DATA=datasets/duckietown_real.yaml)
+	PYTHONPATH=training python -m yolo26.train --data $(DATA)
 
 export:          ## exporta a ONNX (uso: make export W=runs/detect/train/weights/best.pt)
-	cd training && python -c "from yolo26.export_onnx import export; print(export('$(W)'))"
+	PYTHONPATH=training python -c "from yolo26.export_onnx import export; print(export('$(W)'))"
 
-validate:        ## valida el modelo (uso: make validate W=best.pt DATA=duckietown.yaml)
-	cd training && python -c "from yolo26.validate import validate, passes_threshold; m=validate('$(W)','$(DATA)'); print('mAP50=', m, 'OK' if passes_threshold(m) else 'BAJO')"
+validate:        ## valida el modelo (uso: make validate W=best.pt DATA=datasets/duckietown_real.yaml)
+	PYTHONPATH=training python -c "from yolo26.validate import validate, passes_threshold; m=validate('$(W)','$(DATA)'); print('mAP50=', m, 'OK' if passes_threshold(m) else 'BAJO')"
 
 # ───────────────────────── Dispositivo (en el robot / Jetson) ─────────────────────
 diagnose:        ## diagnostico I2C automatico (veredicto + pasos)  [sudo]
