@@ -1,7 +1,7 @@
 # Makefile — interfaz unica del stack DB21-J4 (repo + dispositivo).
 # `make` o `make help` lista todo. Variables: BUS=1 HOST=prueba CAMERA=pi-m12
 #   IMG=<imagen> DEV=<disco> MODE=registry|tar CAL=<yaml>
-.PHONY: help setup test ci verify clean lint sim sim-auto sim-loop sim-mission sim-video tile-route \
+.PHONY: help setup test ci verify clean lint sim sim-auto sim-loop sim-mission sim-video sim-render tile-route \
         dataset-check train export validate teleop dry-run \
         rl-deps rl-train rl-eval \
         diagnose sensors detect-motors validate-robot validate-robot-motors \
@@ -70,6 +70,9 @@ sim-mission:     ## demo: mision completa multi-interseccion en lazo imagen->ima
 
 sim-video:       ## graba en un GIF lo que ve el robot en una mision (docs/media/sim-mission.gif)
 	$(PYDEMO) python -m record_mission $(GIF)
+
+sim-render:      ## la misma mision en 2560x1440 a 60 fps (docs/media/sim-mission.mp4; usa ffmpeg)
+	$(PYDEMO) python -m render_mission $(MP4)
 
 tile-route:      ## demo: navegacion tile-to-tile sobre un mapa de tiles completo
 	PYTHONPATH=planning/packages/duckietown_planning/src python -m duckietown_planning.tile_map

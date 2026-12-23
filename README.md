@@ -7,7 +7,7 @@ with TensorRT, and the whole autonomy loop is tested in closed-loop simulation w
 [![tests](https://github.com/Giocrisrai/duckietown-db21j4-autonomy/actions/workflows/tests.yml/badge.svg)](https://github.com/Giocrisrai/duckietown-db21j4-autonomy/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 ![Python 3.10–3.13](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-399%20passing-brightgreen?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-404%20passing-brightgreen?style=flat-square)
 ![Jetson Nano](https://img.shields.io/badge/Jetson%20Nano-TensorRT-76B900?style=flat-square&logo=nvidia&logoColor=white)
 ![YOLO26](https://img.shields.io/badge/YOLO26-mAP50%200.937-blue?style=flat-square)
 
@@ -17,15 +17,17 @@ with TensorRT, and the whole autonomy loop is tested in closed-loop simulation w
 | **Transfer learning** | +0.273 mAP50 over training from scratch (0.857 vs 0.584, same 12 epochs) |
 | **Closed-loop simulation** | the integrated controller follows the lane, brakes for an obstacle, takes the route's turns and reaches the goal (`make sim-auto`) |
 | **Deep RL** (Gymnasium + PPO) | 100% lane-following success over 30 episodes; the classical PD controller stays more precise, so the robot uses PD · [details](docs/resultados-rl.md) |
-| **Quality** | **399 tests**; CI on Ubuntu and macOS, Python 3.10–3.13 |
+| **Quality** | **404 tests**; CI on Ubuntu and macOS, Python 3.10–3.13 |
 | **Not yet verified on hardware** | ROS nodes, the real TensorRT engine, motor commands and fine calibration (see [honest status](#estado-honesto)) |
 
-![Simulated mission seen by the robot: it follows the lane, brakes for an obstacle, resumes and turns at intersections](docs/media/sim-mission.gif)
+[![▶ Watch the simulated mission: the robot brakes for a duck in the lane](docs/media/sim-mission.jpg)](https://github.com/Giocrisrai/duckietown-db21j4-autonomy/raw/main/docs/media/sim-mission.mp4)
 
-> What the simulated camera sees during a mission from A to D, with the controller's decision on
-> each frame: lane following by vision, a **stop for a duck** (vision + ToF fusion), resume, and
-> the three turns of the route. The duck is drawn from the
-> simulated detection. Regenerate it with `make sim-video`; `make verify` checks every demo.
+> **▶ Click to watch a full mission from A to D** (13 s, 2560×1440 at 60 fps): lane following by vision, a
+> **stop for a duck** (vision + ToF fusion), resume, and the three turns of the route. The controller
+> decides from the small 640×480 image shown at the bottom right plus simulated obstacle and distance
+> readings; the large view is drawn from the same simulated pose and the controller never sees it.
+> Turns at intersections are simplified. Regenerate it with `make sim-render`, or see
+> [only the robot's camera](docs/media/sim-mission.gif) (`make sim-video`); `make verify` checks every demo.
 
 ## Try the detector in your browser
 
@@ -42,7 +44,7 @@ git clone https://github.com/Giocrisrai/duckietown-db21j4-autonomy.git
 cd duckietown-db21j4-autonomy
 uv venv && source .venv/bin/activate
 uv pip install -r requirements-dev.txt -r requirements-apriltag.txt   # AprilTag extras are optional
-make test       # 399 tests (the 7 AprilTag tests skip without the extras, as in CI)
+make test       # 404 tests (the 7 AprilTag tests skip without the extras, as in CI)
 make sim-auto   # autonomous mission in closed loop
 make            # lists every command, for development and for the robot
 ```
@@ -62,7 +64,7 @@ modernizado donde aporta valor:
 - **Seguir línea por visión clásica** (reutiliza `dt-core`, libera la GPU para una sola red).
 - **Planificación de ruta en dos capas**: reactiva (base que siempre funciona) + global A*/BFS cargable.
 - **Diagnóstico, calibración, monitoreo de salud por red y validación en un comando**, todo sin depender del shell `dts`.
-- **Entorno de entrenamiento reproducible** con **simulación y validación local** (sin robot) — **399 tests**.
+- **Entorno de entrenamiento reproducible** con **simulación y validación local** (sin robot) — **404 tests**.
 
 > **Revisión profunda y brechas vs Duckietown oficial:** [`docs/revision-profunda.md`](docs/revision-profunda.md) ← empieza por aquí para el panorama completo.
 >
@@ -105,7 +107,7 @@ docs/             # Revision profunda, spec, plan, runbook, calibracion, hardwar
 ```bash
 make                # lista TODOS los comandos (repo + dispositivo) con su ayuda
 make setup          # instala dependencias de desarrollo (uv)
-make test           # corre toda la suite (399 tests)
+make test           # corre toda la suite (404 tests)
 make verify         # comprueba demos, video y notebook; falla si algo no llega a OK
 make sim            # simula el cerebro de planificacion (sin robot)
 make sim-auto       # mision AUTONOMA end-to-end: cerebro completo en lazo cerrado
@@ -157,7 +159,7 @@ make rl-eval                # evalua el agente guardado vs la base PD (sin reent
   Colab): la Jetson Nano es EOL y no entrena; la política aprendida se exporta como los
   modelos de visión.
 
-## Validación local (sin robot) — 399 tests
+## Validación local (sin robot) — 404 tests
 
 `make test` cubre, con TDD: config/dataset/export de entrenamiento; pre/post-proceso de
 visión (letterbox, escala, filtro); multi-cámara y calibración; AprilTags; política de
@@ -231,7 +233,7 @@ Detalle y alternativas (engine TRT, `dts`, `roslaunch bringup full_stack.launch`
 
 ## Estado honesto
 
-- **Sólido y testeado (399 tests):** toda la capa algorítmica/CPU (planning, percepción,
+- **Sólido y testeado (404 tests):** toda la capa algorítmica/CPU (planning, percepción,
   training, control, diagnósticos, RL, simulación).
 - **Implementado pero NO verificado en hardware:** los nodos ROS, el engine TensorRT real, el
   envío de motores y la calibración fina. El lazo de marcha se apoya en el `lane_controller`
