@@ -1,7 +1,7 @@
 # Makefile — interfaz unica del stack DB21-J4 (repo + dispositivo).
 # `make` o `make help` lista todo. Variables: BUS=1 HOST=prueba CAMERA=pi-m12
 #   IMG=<imagen> DEV=<disco> MODE=registry|tar CAL=<yaml>
-.PHONY: help setup test ci clean lint sim sim-auto sim-loop sim-mission sim-video tile-route \
+.PHONY: help setup test ci verify clean lint sim sim-auto sim-loop sim-mission sim-video tile-route \
         dataset-check train export validate teleop dry-run \
         rl-deps rl-train rl-eval \
         diagnose sensors detect-motors validate-robot validate-robot-motors \
@@ -14,6 +14,7 @@ HOST   ?= prueba
 CAMERA ?= pi-m12
 MODE   ?= registry
 STEPS  ?= 30000
+GIF    ?= docs/media/sim-mission.gif
 T      ?= 0.6
 S      ?= 0.2
 # endpoint SSH del robot por USB (override: make ssh SSH=duckie@robot.local)
@@ -48,6 +49,9 @@ lint:            ## linter (ruff): caza nombres indefinidos, imports/vars sin us
 ci:              ## corre lo mismo que CI (lint + suite completa)
 	python -m ruff check . && python -m pytest -q
 
+verify:          ## comprueba demos, video y notebook (falla si algo no llega a OK)
+	python tools/verificar.py
+
 clean:           ## borra caches y artefactos (__pycache__, .pytest_cache, *.pyc)
 	find . -path ./.venv -prune -o -name __pycache__ -exec rm -rf {} + 2>/dev/null; \
 	  rm -rf .pytest_cache; echo "limpio"
@@ -65,7 +69,7 @@ sim-mission:     ## demo: mision completa multi-interseccion en lazo imagen->ima
 	$(PYDEMO) python -m sim_mission
 
 sim-video:       ## graba en un GIF lo que ve el robot en una mision (docs/media/sim-mission.gif)
-	$(PYDEMO) python -m record_mission docs/media/sim-mission.gif
+	$(PYDEMO) python -m record_mission $(GIF)
 
 tile-route:      ## demo: navegacion tile-to-tile sobre un mapa de tiles completo
 	PYTHONPATH=planning/packages/duckietown_planning/src python -m duckietown_planning.tile_map
@@ -84,10 +88,10 @@ rl-deps:         ## instala dependencias de RL (gymnasium + stable-baselines3)
 rl-train:        ## entrena PPO de seguir-linea en el gym (uso: make rl-train STEPS=30000)
 	python -m rl.train_ppo --timesteps $(STEPS)
 
-rl-eval:         ## evalua PPO vs base PD en el gym (uso: make rl-eval STEPS=5000)
-	python -m rl.train_ppo --timesteps $(STEPS) --episodes-eval 20
+rl-eval:         ## evalua el PPO ya entrenado vs base PD, sin reentrenar (antes: make rl-train)
+	python -m rl.train_ppo --load runs/rl/ppo_lane --episodes-eval 20
 
-dataset-check:   ## valida el dataset (uso: make dataset-check DATA=datasets/duckietown)
+dataset-check:   ## valida el dataset (uso: make dataset-check DATA=datasets/duckietown_real)
 	PYTHONPATH=training python -c "from yolo26.dataset_check import check_dataset; print(check_dataset('$(DATA)'))"
 
 train:           ## entrena YOLO26n (uso: make train DATA=datasets/duckietown_real.yaml)

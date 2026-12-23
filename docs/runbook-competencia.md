@@ -26,8 +26,8 @@
 - `make setup` — instala dependencias de desarrollo.
 - `make test` — corre toda la suite (debe quedar verde antes de entrenar).
 - `make sim` — simula el cerebro de planificación sin robot.
-- `make dataset-check DATA=datasets/duckietown` — valida el dataset.
-- Entrenar: `make train DATA=datasets/duckietown.yaml` (M1/MPS) o el notebook `training/notebooks/colab_yolo26.ipynb` (Colab GPU).
+- `make dataset-check DATA=datasets/duckietown_real` — valida el dataset.
+- Entrenar: `make train DATA=datasets/duckietown_real.yaml` (M1/MPS) o el notebook `training/notebooks/colab_yolo26.ipynb` (Colab GPU).
 - `make export W=runs/detect/train/weights/best.pt` — exporta a ONNX.
 - `make validate W=... DATA=...` — reporta mAP50 y si pasa el umbral.
 - Llevar el `.onnx` al robot y construir el engine con `tools/build_trt_engine.sh`.

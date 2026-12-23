@@ -62,7 +62,7 @@ completa modelo entrenado → ONNX → detector del proyecto.
    (clases en el orden fijo `duckie,cone,truck,bus`), o ajusta `datasets/duckietown.yaml`.
 2. `make dataset-check DATA=datasets/duckietown` para validar la estructura.
 3. Entrena (M1: `make train DATA=datasets/duckietown.yaml`; **Colab GPU recomendado** con
-   `training/notebooks/colab_yolo26.ipynb` para 100 épocas).
+   `training/notebooks/colab_yolo26.ipynb`, que entrena con el dataset oficial).
 4. `make validate W=runs/detect/train/weights/best.pt DATA=datasets/duckietown.yaml`.
 5. Exporta a ONNX y llévalo al robot: `tools/build_trt_engine.sh model.onnx model.engine`.
 
@@ -109,6 +109,18 @@ Con el split estratificado (cone ahora en val), 50 épocas y `cache=ram`:
 | truck (=duckiebot) | 0.942 | 0.954 | 0.987 | 0.786 |
 
 **Mejora: mAP50 0.871 → 0.937**; `cone` ahora se mide (0.891). Pesos: `runs/detect/train-3/`.
+
+### Reproducido en Colab (2026-12-23)
+
+El [notebook](../training/notebooks/colab_yolo26.ipynb), ejecutado de principio a fin en una
+GPU T4 gratuita (50 épocas en ~15 min), da el mismo resultado:
+
+| Clase | P | R | **mAP50** | mAP50-95 |
+|---|---|---|---|---|
+| **todas** | 0.911 | 0.921 | **0.936** | 0.662 |
+| duckie | 0.905 | 0.899 | 0.949 | 0.635 |
+| cone | 0.876 | 0.867 | 0.870 | 0.565 |
+| truck (=duckiebot) | 0.953 | 0.997 | 0.989 | 0.788 |
 
 ## Transfer learning — VALIDADO empíricamente
 

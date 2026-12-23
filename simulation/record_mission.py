@@ -51,7 +51,7 @@ def grabar_mision(obstacle_ticks=range(40, 70), noise_sigma=0, seed=3, **kwargs)
 
     def paso_grabado(self, obs, dt=0.05):
         orden = paso_original(self, obs, dt)
-        frames.append((obs["image"].copy(), dict(orden), bool(obs.get("detections"))))
+        frames.append((obs["image"].copy(), dict(orden), list(obs.get("detections") or [])))
         return orden
 
     AutonomousController.step = paso_grabado
@@ -64,9 +64,30 @@ def grabar_mision(obstacle_ticks=range(40, 70), noise_sigma=0, seed=3, **kwargs)
     return frames, resultado
 
 
-def anotar(imagen, orden, hay_obstaculo, tick, total):
-    """Devuelve una copia del frame con la telemetria del cerebro superpuesta."""
+def _dibujar_deteccion(img, det):
+    """Dibuja un pato y su caja donde el simulador informa la deteccion.
+
+    El simulador entrega la deteccion ya hecha (no la pinta en la camara), por eso
+    se dibuja aqui: sin esto el video muestra al robot frenando ante nada.
+    """
+    x1, y1, x2, y2 = (int(v) for v in det["bbox"])
+    w, h, cx = x2 - x1, y2 - y1, (x1 + x2) // 2
+    amarillo, naranja = (40, 210, 250), (20, 120, 240)
+    cv2.ellipse(img, (cx, y2 - h // 3), (w // 2 - 4, h // 3 - 4), 0, 0, 360, amarillo, -1, cv2.LINE_AA)
+    cv2.circle(img, (cx, y1 + h // 4), h // 5, amarillo, -1, cv2.LINE_AA)
+    cv2.ellipse(img, (cx, y1 + h // 3), (w // 6, h // 20), 0, 0, 360, naranja, -1, cv2.LINE_AA)
+    for lado in (-1, 1):
+        cv2.circle(img, (cx + lado * w // 7, y1 + h // 5), 4, (20, 20, 20), -1, cv2.LINE_AA)
+    cv2.rectangle(img, (x1, y1), (x2, y2), (80, 200, 255), 2)
+    cv2.putText(img, "{} {:.2f}".format(det["class_name"], det["confidence"]), (x1, y1 - 8),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (80, 200, 255), 2, cv2.LINE_AA)
+
+
+def anotar(imagen, orden, detecciones, tick, total):
+    """Devuelve una copia del frame con las detecciones y la telemetria superpuestas."""
     img = imagen.copy()
+    for det in detecciones:
+        _dibujar_deteccion(img, det)
     estado = str(orden.get("state", "?"))
     color = _COLORES.get(estado, _COLOR_POR_DEFECTO)
     cv2.rectangle(img, (0, 0), (img.shape[1], 58), (20, 20, 20), -1)
@@ -81,7 +102,7 @@ def anotar(imagen, orden, hay_obstaculo, tick, total):
                 cv2.LINE_AA)
     cv2.putText(img, "tick {}/{}".format(tick, total), (img.shape[1] - 150, 26),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.5, (210, 210, 210), 1, cv2.LINE_AA)
-    if hay_obstaculo:
+    if detecciones:
         cv2.putText(img, "OBSTACLE (vision + ToF)", (img.shape[1] - 250, 48),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.5, (80, 200, 255), 1, cv2.LINE_AA)
     return img
@@ -94,8 +115,8 @@ def escribir_gif(frames, salida, cada=3, ancho=420, ms_por_frame=120, colores=48
     total = len(frames)
     imagenes = []
     for i in range(0, total, cada):
-        imagen, orden, hay_obstaculo = frames[i]
-        anotada = anotar(imagen, orden, hay_obstaculo, i + 1, total)
+        imagen, orden, detecciones = frames[i]
+        anotada = anotar(imagen, orden, detecciones, i + 1, total)
         alto = int(anotada.shape[0] * ancho / anotada.shape[1])
         chica = cv2.resize(anotada, (ancho, alto), interpolation=cv2.INTER_AREA)
         rgb = Image.fromarray(cv2.cvtColor(chica, cv2.COLOR_BGR2RGB))

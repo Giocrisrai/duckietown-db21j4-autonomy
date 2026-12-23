@@ -32,10 +32,12 @@ def test_anotar_no_modifica_el_frame_original():
     frame = np.full((480, 640, 3), 60, np.uint8)
     copia = frame.copy()
     anotado = record_mission.anotar(frame, {"state": "STOPPED", "v": 0.0, "omega": 0.0},
-                                    True, 3, 10)
+                                    [record_mission.sim_mission.DUCK], 3, 10)
     assert np.array_equal(frame, copia)
     assert anotado.shape == frame.shape
     assert not np.array_equal(anotado, frame)
+    x1, y1, x2, y2 = record_mission.sim_mission.DUCK["bbox"]
+    assert not np.array_equal(anotado[y1:y2, x1:x2], frame[y1:y2, x1:x2])  # el pato se ve
 
 
 def test_escribe_un_gif_animado(tmp_path):

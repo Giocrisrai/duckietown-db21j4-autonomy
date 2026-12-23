@@ -16,6 +16,9 @@ gym-duckietown (fragil); corre en M1.
   modeladas el control clasico suele superar al RL; el robot usa el PD.
 - Lo validado: el **pipeline Deep RL funciona end-to-end** (entorno + entrenamiento + analitica).
 
+Reproducido en Colab (2026-12-23, 200k pasos, ~7 min): PPO reward -6.90, offset 0.158,
+exito **1.00**; PD reward 9.28, offset 0.023, exito 1.00.
+
 ## Reproducir
 ```bash
 pip install -r requirements-rl.txt

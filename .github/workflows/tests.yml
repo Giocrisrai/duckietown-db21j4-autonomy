@@ -29,6 +29,30 @@ jobs:
       - name: Correr tests
         run: python -m pytest -q
 
+  demos:
+    name: demos, video y RL
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias (torch solo CPU)
+        run: |
+          pip install uv
+          uv pip install --system torch --index-url https://download.pytorch.org/whl/cpu
+          uv pip install --system -r requirements-dev.txt -r requirements-rl.txt
+      - name: Demos, video y notebook
+        run: make verify
+      - name: Entrenar y evaluar PPO (corrida corta)
+        run: make rl-train STEPS=4096 && make rl-eval
+      - name: Grabar el video de la mision
+        run: make sim-video GIF=sim-mission.gif
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-mission
+          path: sim-mission.gif
+
   docker-dev:
     name: dev container (Docker + uv)
     runs-on: ubuntu-latest

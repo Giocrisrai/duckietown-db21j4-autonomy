@@ -1,0 +1,13 @@
+# Fuera de las imagenes: entornos, datos y pesos (pueden pesar varios GB)
+.git
+.venv
+venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+runs
+datasets
+dataset
+*.zip
+*.pt
+*.tar
