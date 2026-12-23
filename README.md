@@ -17,7 +17,7 @@ with TensorRT, and the whole autonomy loop is tested in closed-loop simulation w
 | **Transfer learning** | +0.273 mAP50 over training from scratch (0.857 vs 0.584, same 12 epochs) |
 | **Closed-loop simulation** | the integrated controller follows the lane, brakes for an obstacle, takes the route's turns and reaches the goal (`make sim-auto`) |
 | **Deep RL** (Gymnasium + PPO) | 100% lane-following success over 30 episodes; the classical PD controller stays more precise, so the robot uses PD · [details](docs/resultados-rl.md) |
-| **Quality** | **404 tests**; CI on Ubuntu and macOS, Python 3.10–3.13 |
+| **Quality** | **404 tests**; CI on Ubuntu, Python 3.10–3.13, plus a weekly macOS run |
 | **Not yet verified on hardware** | ROS nodes, the real TensorRT engine, motor commands and fine calibration (see [honest status](#estado-honesto)) |
 
 [![▶ Watch the simulated mission: the robot brakes for a duck in the lane](docs/media/sim-mission.jpg)](https://github.com/Giocrisrai/duckietown-db21j4-autonomy/raw/main/docs/media/sim-mission.mp4)
@@ -248,7 +248,7 @@ Detalle y alternativas (engine TRT, `dts`, `roslaunch bringup full_stack.launch`
 ## Plus sobre el stack oficial
 
 Independencia de `dts` (build/deploy/flash propios) · multiplataforma (cualquier Linux/macOS +
-contenedor dev) · gestor `uv` · CI matriz (Ubuntu+macOS, py3.10-3.13) · transfer learning
+contenedor dev) · gestor `uv` · CI matriz (Ubuntu py3.10-3.13, macOS semanal) · transfer learning
 validado (+0.273 mAP) · diagnóstico de fallas HW + red · monitoreo de salud EN VIVO por red ·
 validación E2E en un comando · soporte de cualquier modelo de cámara (autodetección).
 

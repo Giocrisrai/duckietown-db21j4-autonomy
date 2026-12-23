@@ -1,0 +1,36 @@
+name: macOS
+
+# GitHub se queda a menudo sin equipos macOS y cancela el trabajo, y el proyecto
+# saldria como roto sin estarlo. Por eso macOS va aparte: cada semana y a mano.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    name: tests (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+        # 3.10 = Python del contenedor del robot (dt-ros-commons ente, Ubuntu 22.04);
+        # 3.13 = entorno de desarrollo. Asi se cubre todo el rango de despliegue.
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Instalar uv + dependencias (uv como instalador rapido)
+        run: |
+          pip install uv
+          uv pip install --system -r requirements-dev.txt
+      - name: Lint (ruff) — caza nombres indefinidos / imports sin usar
+        run: python -m ruff check .
+      - name: Correr tests
+        run: python -m pytest -q

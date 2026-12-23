@@ -40,7 +40,7 @@ Estados: ✅ paridad · ⭐ mejorado/plus · ♻️ reusa el driver oficial (no 
 | Independencia de `dts` (build/deploy/flash propios) | ⭐ plus |
 | Multiplataforma (cualquier Linux/macOS) + contenedor dev | ⭐ plus |
 | Gestor `uv` (estado del arte) | ⭐ plus |
-| CI matriz (Ubuntu+macOS, py3.10-3.13) + Docker | ⭐ plus |
+| CI matriz (Ubuntu py3.10-3.13, macOS semanal) + Docker | ⭐ plus |
 | Transfer learning validado (+0.273 mAP) | ⭐ plus |
 | Diagnóstico de fallas HW + red | ⭐ plus |
 | Monitoreo de salud EN VIVO por red (HTTP JSON, debounce, OK/DEGRADED/FAULT) | ⭐ plus |
@@ -84,4 +84,4 @@ Estados: ✅ paridad · ⭐ mejorado/plus · ♻️ reusa el driver oficial (no 
 ## Verificación
 - `tools/validate_stack.sh` → tests + launches + YAML + scripts + compose.
 - `make sim` → simulación de planificación. Contenedor dev → suite en cualquier host.
-- CI verde (Ubuntu+macOS+Docker).
+- CI verde (Ubuntu+Docker; macOS semanal).
